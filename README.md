@@ -124,3 +124,10 @@ docker compose up --build
   "start_date": "07-2025",
   "end_date": "12-2025"
 }
+```
+
+### 📝 Swagger
+
+```bash
+http://localhost:8080/swagger/
+```
