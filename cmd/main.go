@@ -46,6 +46,10 @@ func main() {
 
 	router := gin.Default()
 
+	router.SetTrustedProxies([]string{"127.0.0.1"})
+
+    router.Static("/swagger", "./swagger")
+
 	api := router.Group("/api")
 	{
 		subscriptions := api.Group("/subscriptions")

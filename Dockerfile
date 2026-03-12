@@ -16,6 +16,7 @@ WORKDIR /root/
 
 COPY --from=builder /app/subscription-service .
 COPY --from=builder /app/.env.example .env
+COPY --from=builder /app/swagger ./swagger
 
 EXPOSE 8080
 
