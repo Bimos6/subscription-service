@@ -125,6 +125,7 @@ docker compose up --build
   "end_date": "12-2025"
 }
 ```
+</details>
 
 ### 📝 Swagger
 
