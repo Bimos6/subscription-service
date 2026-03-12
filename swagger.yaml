@@ -1,0 +1,242 @@
+openapi: 3.0.0
+info:
+  title: Subscription Service API
+  description: REST API for managing user subscriptions
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+
+paths:
+  /subscriptions:
+    post:
+      summary: Create a new subscription
+      tags:
+        - Subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - service_name
+                - price
+                - user_id
+                - start_date
+              properties:
+                service_name:
+                  type: string
+                  example: "Yandex Plus"
+                price:
+                  type: integer
+                  minimum: 1
+                  example: 400
+                user_id:
+                  type: string
+                  format: uuid
+                  example: "60601fee-2bf1-4721-ae6f-7636e79a0cba"
+                start_date:
+                  type: string
+                  pattern: "^\\d{2}-\\d{4}$"
+                  example: "07-2025"
+                end_date:
+                  type: string
+                  pattern: "^\\d{2}-\\d{4}$"
+                  example: "12-2025"
+      responses:
+        201:
+          description: Subscription created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        400:
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: Get list of subscriptions
+      tags:
+        - Subscriptions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        200:
+          description: List of subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subscription'
+
+  /subscriptions/total-cost:
+    get:
+      summary: Calculate total cost for a period
+      tags:
+        - Subscriptions
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: service_name
+          in: query
+          schema:
+            type: string
+        - name: start_month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{2}-\\d{4}$"
+        - name: end_month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{2}-\\d{4}$"
+      responses:
+        200:
+          description: Total cost
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                    example: 1200
+        400:
+          description: Invalid parameters
+
+  /subscriptions/{id}:
+    get:
+      summary: Get subscription by ID
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Subscription found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        404:
+          description: Subscription not found
+
+    put:
+      summary: Update subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service_name:
+                  type: string
+                price:
+                  type: integer
+                  minimum: 1
+                start_date:
+                  type: string
+                  pattern: "^\\d{2}-\\d{4}$"
+                end_date:
+                  type: string
+                  pattern: "^\\d{2}-\\d{4}$"
+      responses:
+        204:
+          description: Updated successfully
+        400:
+          description: Invalid request
+        404:
+          description: Subscription not found
+
+    delete:
+      summary: Delete subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        204:
+          description: Deleted successfully
+        404:
+          description: Subscription not found
+
+components:
+  schemas:
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        service_name:
+          type: string
+          example: "Yandex Plus"
+        price:
+          type: integer
+          example: 400
+        user_id:
+          type: string
+          format: uuid
+          example: "60601fee-2bf1-4721-ae6f-7636e79a0cba"
+        start_date:
+          type: string
+          example: "07-2025"
+        end_date:
+          type: string
+          nullable: true
+          example: "12-2025"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "error message"
